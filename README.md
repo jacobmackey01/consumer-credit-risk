@@ -56,7 +56,7 @@ tests/                      default definition, eligibility window, leakage list
 **Design choices**
 
 - **Default definition.** Bad = Bondora recorded a default (60+ days past due) within 12 months of issue. Only loans whose full 12-month window ends on or before the snapshot date are eligible; the rest are excluded rather than counted as good (right-censoring).
-- **Chronological split.** Train 2014-04 to 2016-03, validation 2016-04 to 2016-12, out-of-time test 2017-01 to 2017-08 (the latest eligible vintages). Loans before 2014-04 are dropped: bad rates step up in every country in Q2 2014 for reasons the data does not explain.
+- **Chronological split.** Train 2014-04 to 2016-03, validation 2016-04 to 2016-12, out-of-time test 2017-01 to 2017-08 (the latest eligible vintages). Loans before 2014-04 are dropped: bad rates step up in Estonia, Finland and Spain alike in Q2 2014 for reasons the data does not explain.
 - **No leakage.** Every raw column is classified (feature, benchmark, outcome, post-origination, identifier, fairness, redundant). Bondora's grade and interest rate are known at listing but are the lender's own model output, so they are benchmarks, never features.
 - **Fairness.** Sex, marital status, application language and income components that proxy age or family status are excluded on purpose. Age was allowed (UK lenders may use it for risk assessment) but its information value was too low to enter the scorecard.
 - **Fixed choices, not searched.** Binning rules, IV and correlation thresholds and the boosting settings are set in `config.py`. Only the number of boosting rounds (100/200/400) was tuned, on validation.

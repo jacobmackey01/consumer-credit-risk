@@ -549,7 +549,7 @@ before the snapshot are eligible, so the latest vintages are not flattered by lo
 default. Samples are split by issue date:</p>
 {_table(r['splits'].assign(first=lambda d: d['first'].astype(str).str[:10], last=lambda d: d['last'].astype(str).str[:10]))}
 <p>Loans before April 2014 are left out: the 12-month bad rate jumps from {pct(f['q1_2014'])} for loans issued in
-the first quarter of 2014 to {pct(f['q2_2014'])} in the second, and rises in every country, a step change the data does
+the first quarter of 2014 to {pct(f['q2_2014'])} in the second, and rises in Estonia, Finland and Spain alike, a step change the data does
 not explain (a change in Bondora's default or collection process is one possibility).</p>
 <figure><img src="{figs['sample']}" alt="Loans per quarter by sample and 12-month bad rate"></figure>
 
@@ -565,7 +565,7 @@ defaulted by month 12, against {pct(f['hr12'])} of HR loans.</p>
 <h2>Leakage audit</h2>
 <p>Bondora's file mixes application data with fields written later: repayments, arrears, collection stage,
 current status, recoveries. All {len(features.COLUMN_AUDIT)} raw columns are classified in
-<code>docs/LEAKAGE_AUDIT.md</code>; {sum(1 for c, _ in features.COLUMN_AUDIT.values() if c == 'feature')} are allowed as
+<code>docs/LEAKAGE_AUDIT.md</code>; {sum(1 for c, _ in features.COLUMN_AUDIT.values() if c == 'feature')} raw columns may feed
 features. Bondora's grade and interest rate are known at listing but are the lender's own model output, so
 they are kept as benchmarks only. Sex, marital status, language and some income components are excluded on
 fairness grounds.</p>

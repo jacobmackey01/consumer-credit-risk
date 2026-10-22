@@ -17,7 +17,9 @@ All 112 raw columns are classified below. `tests/test_leakage.py` fails if a raw
 | `fairness` | 7 | Protected characteristic or a close proxy; excluded on purpose |
 | `redundant` | 11 | Known at application but redundant with, or derived from, a kept column; dropped |
 
-## Model features
+## Candidate model features
+
+The scorecard keeps a subset after IV, correlation and sign checks (see `reports/tables/iv.csv`); the challenger uses all of them.
 
 | Feature | Type | Built from |
 |---|---|---|

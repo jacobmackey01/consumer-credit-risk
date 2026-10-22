@@ -222,7 +222,9 @@ def audit_markdown() -> str:
     ]
     for cat, meaning in CATEGORIES.items():
         lines.append(f"| `{cat}` | {counts.get(cat, 0)} | {meaning} |")
-    lines += ["", "## Model features", "",
+    lines += ["", "## Candidate model features", "",
+              "The scorecard keeps a subset after IV, correlation and sign checks "
+              "(see `reports/tables/iv.csv`); the challenger uses all of them.", "",
               "| Feature | Type | Built from |", "|---|---|---|"]
     for f, raws in NUMERIC_FEATURES.items():
         lines.append(f"| `{f}` | numeric | {', '.join(raws)} |")
