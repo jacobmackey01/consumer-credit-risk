@@ -5,7 +5,8 @@ PY := .venv/bin/python
 
 all: download db models report
 
-setup:            ## virtualenv + pinned dependencies (Python 3.11+)
+setup:            ## virtualenv + pinned dependencies (Python 3.12+; override with PYTHON=python3.12)
+	@$(PYTHON) -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else "Python 3.12+ needed (found " + sys.version.split()[0] + "); try: make setup PYTHON=python3.12")'
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install -r requirements.txt
 	$(PY) -m pip install -e .

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "consumer-credit-risk"
 version = "0.1.0"
 description = "PD scorecard, vintage analysis and approval cut-off strategy on Bondora loans"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
 where = ["src"]
