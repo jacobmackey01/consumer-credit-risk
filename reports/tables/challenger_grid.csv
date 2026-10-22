@@ -1,0 +1,4 @@
+max_iter,train_gini,valid_gini,chosen
+100,0.629996,0.539512,True
+200,0.686217,0.539307,False
+400,0.770107,0.530299,False

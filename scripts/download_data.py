@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from credit_risk import config  # noqa: E402
+from credit_risk.features import COLUMN_AUDIT  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -62,7 +63,10 @@ def main() -> None:
             sys.exit(f"unexpected archive contents: {z.namelist()}")
         z.extract(config.CSV_NAME, raw)
     with (raw / config.CSV_NAME).open("rb") as f:
-        rows = sum(1 for _ in f) - 1
+        header = [c.strip('"') for c in f.readline().decode().strip().split(",")]
+        rows = sum(1 for _ in f)
+    if set(header) != set(COLUMN_AUDIT):
+        sys.exit(f"columns differ from the leakage audit: {set(header) ^ set(COLUMN_AUDIT)}")
     if rows != config.EXPECTED_ROWS:
         sys.exit(f"expected {config.EXPECTED_ROWS} loans, found {rows}")
     meta = {

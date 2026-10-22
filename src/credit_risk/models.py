@@ -21,7 +21,7 @@ import pandas as pd
 from . import challenger as gbm
 from . import config, db, features, scorecard, strategy, validation
 
-RESULTS_PATH = config.DATA_DIR / "results.pkl"
+RESULTS_PATH = config.DB_PATH.parent / "results.pkl"
 
 
 def load_sample(db_path: Path | None = None) -> pd.DataFrame:
@@ -207,7 +207,10 @@ def evaluate_oot(df: pd.DataFrame, dev: dict, econ: strategy.Economics) -> dict:
                           "oot_bad_rate_approved": a["bad_rate_approved"],
                           "oot_return_approved": a["realised_return"],
                           "oot_return_approve_all": a["realised_profit_all"] / amount.sum()})
-    return {"metrics": metrics, "bootstrap": boot, "calibration": calib, "stability": stability,
+    mix = {sp: {"ee_share": float((d["country"] == "EE").mean()),
+                "repeat_share": float(1 - d["new_credit_customer"].mean())}
+           for sp, d in (("train", train), ("oot", oot))}
+    return {"metrics": metrics, "bootstrap": boot, "mix": mix, "calibration": calib, "stability": stability,
             "csi": csi, "by_month": by_month, "by_regime": by_regime, "frontier": frontier,
             "cutoff_applied": applied, "cutoff_rating_same_rate": applied_rating,
             "sensitivity": pd.DataFrame(sens_rows), "neutral_diag": neutral_diag,

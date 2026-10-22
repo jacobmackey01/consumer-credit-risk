@@ -1,0 +1,90 @@
+feature,bin,loans,bad_rate,woe,points
+bureau_score,EE:1000,5695,0.124495,1.17369,70
+bureau_score,EE:800,724,0.180939,0.730787,60
+bureau_score,EE:900,567,0.186949,0.690094,59
+bureau_score,FI:RL1,1009,0.262636,0.254855,49
+bureau_score,EE:700,372,0.274194,0.194166,48
+bureau_score,EE:600,442,0.294118,0.0969882,46
+bureau_score,FI:RL2,2667,0.364454,-0.22038,39
+bureau_score,ES:M2,510,0.482353,-0.705764,28
+bureau_score,ES:M3,525,0.521905,-0.863751,24
+bureau_score,ES:M1,918,0.53159,-0.902635,23
+bureau_score,ES:M5,1334,0.561469,-1.02318,20
+bureau_score,ES:M4,369,0.582656,-1.10901,18
+bureau_score,__other__,1180,0.636441,-1.33569,13
+bureau_score,(unseen / neutral),0,,0,44
+existing_liabilities,"(-inf, 1]",3207,0.50078,-0.779728,32
+existing_liabilities,"(1, 2]",3680,0.353533,-0.173238,41
+existing_liabilities,"(2, 3]",2640,0.276136,0.186674,46
+existing_liabilities,"(3, 4]",2110,0.246919,0.337855,48
+existing_liabilities,"(4, 7]",3287,0.210526,0.544616,51
+existing_liabilities,"(7, inf]",1388,0.208213,0.557845,52
+existing_liabilities,(unseen / neutral),0,,0,44
+prev_repayments,"(-inf, 0]",11585,0.367372,-0.233255,40
+prev_repayments,"(0, 437.132]",1464,0.236339,0.395145,49
+prev_repayments,"(437.132, 1321.98]",1631,0.208461,0.556429,51
+prev_repayments,"(1321.98, inf]",1632,0.120098,1.21259,59
+prev_repayments,(unseen / neutral),0,,0,44
+home_ownership,7,1043,0.215724,0.512648,49
+home_ownership,8,1508,0.246684,0.338966,47
+home_ownership,1,5502,0.252635,0.307862,47
+home_ownership,__other__,511,0.27593,0.186048,46
+home_ownership,6,590,0.289831,0.117975,45
+home_ownership,3,2381,0.370013,-0.244577,41
+home_ownership,4,1902,0.381703,-0.294445,40
+home_ownership,2,2875,0.428522,-0.488722,38
+home_ownership,(unseen / neutral),0,,0,44
+payment_day,"(-inf, 1]",2159,0.471978,-0.664561,42
+payment_day,"(1, 4]",1118,0.39356,-0.344742,43
+payment_day,"(4, 7]",1877,0.370272,-0.24596,43
+payment_day,"(7, inf]",11158,0.267431,0.230872,44
+payment_day,(unseen / neutral),0,,0,44
+verification_type,4,5244,0.221968,0.477212,46
+verification_type,1,4877,0.340373,-0.11523,43
+verification_type,3,5946,0.368819,-0.239525,42
+verification_type,__other__,245,0.493878,-0.752324,39
+verification_type,(unseen / neutral),0,,0,44
+education,4,6130,0.262806,0.254573,46
+education,5,4345,0.293901,0.0996208,45
+education,2,1937,0.326278,-0.0520018,43
+education,3,3718,0.409091,-0.409039,39
+education,__other__,182,0.532967,-0.907999,33
+education,(unseen / neutral),0,,0,44
+funded_share,"(-inf, 0.85]",1635,0.497859,-0.768263,37
+funded_share,"(0.85, inf]",14677,0.294611,0.0962075,44
+funded_share,(unseen / neutral),0,,0,44
+occupation_area,16,579,0.188256,0.681681,49
+occupation_area,3,1201,0.207327,0.563441,48
+occupation_area,11,509,0.265226,0.24043,45
+occupation_area,19,380,0.276316,0.183686,45
+occupation_area,15,855,0.278363,0.175119,45
+occupation_area,10,880,0.286364,0.135734,45
+occupation_area,7,1565,0.288179,0.127395,45
+occupation_area,8,1120,0.316964,-0.00918657,43
+occupation_area,6,1390,0.328058,-0.0597676,43
+occupation_area,__other__,1359,0.336277,-0.0967987,43
+occupation_area,17,1215,0.340741,-0.116779,43
+occupation_area,1,3812,0.351259,-0.162853,42
+occupation_area,14,466,0.377682,-0.277908,41
+occupation_area,9,981,0.409786,-0.41172,40
+occupation_area,(unseen / neutral),0,,0,44
+employment_status,5,793,0.225725,0.454023,46
+employment_status,__other__,10,0.3,-0.0144704,43
+employment_status,3,13426,0.30426,0.0504122,44
+employment_status,6,930,0.390323,-0.331149,42
+employment_status,2,529,0.413989,-0.429779,41
+employment_status,4,624,0.463141,-0.629144,41
+employment_status,(unseen / neutral),0,,0,44
+dependants,"(-inf, 0]",9362,0.34106,-0.118215,43
+dependants,"(0, 2]",5793,0.283273,0.151385,44
+dependants,"(2, inf]",931,0.247046,0.336254,45
+dependants,__missing__,226,0.327434,-0.0603501,43
+dependants,(unseen / neutral),0,,0,44
+work_experience,MoreThan25Years,3309,0.259293,0.272711,49
+work_experience,15To25Years,3864,0.312112,0.0134805,44
+work_experience,LessThan2Years,648,0.317901,-0.0144179,43
+work_experience,5To10Years,3319,0.335342,-0.0926586,42
+work_experience,2To5Years,1943,0.338137,-0.105322,42
+work_experience,10To15Years,3221,0.339957,-0.113291,41
+work_experience,__other__,8,0.375,-0.324573,37
+work_experience,(unseen / neutral),0,,0,44
