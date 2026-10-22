@@ -1,7 +1,7 @@
 liabilities_total: IV 0.013 < 0.02, dropped
-amount: IV 0.013 < 0.02, dropped
 age: IV 0.013 < 0.02, dropped
 employment_duration: IV 0.010 < 0.02, dropped
+applied_to_income: IV 0.008 < 0.02, dropped
 term_months: IV 0.007 < 0.02, dropped
 applied_amount: IV 0.006 < 0.02, dropped
 application_hour: IV 0.003 < 0.02, dropped
@@ -12,9 +12,8 @@ prev_loans_count: |corr| 0.92 with prev_repayments (higher IV), dropped
 new_credit_customer: |corr| 0.88 with prev_repayments (higher IV), dropped
 prev_loans_amount: |corr| 0.92 with prev_repayments (higher IV), dropped
 income_total: |corr| 0.80 with income_principal_employer (higher IV), dropped
-amount_to_income: coefficient +0.579 has the wrong sign given the other features, dropped
-refinance_liabilities: coefficient +0.578 has the wrong sign given the other features, dropped
-income_principal_employer: coefficient +0.269 has the wrong sign given the other features, dropped
-use_of_loan: coefficient +0.089 has the wrong sign given the other features, dropped
-debt_to_income: coefficient +0.036 has the wrong sign given the other features, dropped
-free_cash: coefficient +0.037 has the wrong sign given the other features, dropped
+refinance_liabilities: coefficient +0.569 has the wrong sign given the other features, dropped
+income_principal_employer: coefficient +0.217 has the wrong sign given the other features, dropped
+debt_to_income: coefficient +0.130 has the wrong sign given the other features, dropped
+use_of_loan: coefficient +0.086 has the wrong sign given the other features, dropped
+free_cash: coefficient +0.061 has the wrong sign given the other features, dropped

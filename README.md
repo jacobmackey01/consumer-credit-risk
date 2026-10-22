@@ -2,7 +2,7 @@
 
 **Question:** using only what a lender knows at application, how well can a transparent scorecard rank consumer borrowers by their risk of default, how does it compare with a gradient-boosting model and with the lender's own grade, and where should the approval cut-off sit?
 
-**Short answer:** on loans it never saw, the scorecard ranked about as well as Bondora's own grade. Gradient boosting was slightly better: small in Gini terms (the bootstrap says the gap is real), but visible in the profit of the approved book. A cut-off at the break-even PD would have turned a book that lost money into one that made a modest return, while approving roughly a third of applicants. The biggest lesson came from the stability checks: in mid-2017 the lender stopped collecting several application fields, and only the feature-level checks (CSI) caught it.
+**Short answer:** on loans it never saw, the scorecard ranked about as well as Bondora's own grade. Gradient boosting was slightly better, by about 0.01 Gini: too small for the bootstrap to rule out chance, though it showed up in the profit of the approved book. At a hypothetical flat 30% APR, a cut-off at the break-even PD would have turned a book that lost money into one that made a modest return, while approving about two loans in five. The biggest lesson came from the stability checks: in mid-2017 the lender stopped collecting several application fields, and only the feature-level checks (CSI) caught it.
 
 The full report is [`reports/report.html`](reports/report.html), a single self-contained file. Key numbers are in [`FINDINGS.md`](FINDINGS.md), tables as CSV in [`reports/tables/`](reports/tables/), and the column-by-column leakage audit in [`docs/LEAKAGE_AUDIT.md`](docs/LEAKAGE_AUDIT.md).
 
@@ -11,13 +11,13 @@ The full report is [`reports/report.html`](reports/report.html), a single self-c
 <!-- results:start -->
 | Ranking (OOT: loans issued Jan–Aug 2017) | Gini | KS | Mean PD | Brier |
 |---|---:|---:|---:|---:|
-| WoE scorecard | 0.521 | 0.424 | 38.5% | 0.186 |
-| Gradient boosting | 0.538 | 0.408 | 33.6% | 0.185 |
+| WoE scorecard | 0.522 | 0.416 | 37.7% | 0.185 |
+| Gradient boosting | 0.533 | 0.404 | 33.0% | 0.186 |
 | Bondora grade | 0.511 | 0.403 | – | – |
 | Bondora interest rate | 0.535 | 0.408 | – | – |
-| *Observed bad rate / base-rate Brier* | | | *37.5%* | *0.238* |
+| *Observed bad rate / Brier of the training bad rate* | | | *37.5%* | *0.238* |
 
-Recommended cut-off **550 points** (break-even PD 21.8%): out of time it approved 36% of loans with a 12-month bad rate of 18.0% (declined: 48.6%), and a realised one-year return of 3.6% vs -11.9% for approving everyone.
+Recommended cut-off **551 points** (break-even PD 21.8%): out of time it approved 39% of loans with a 12-month bad rate of 18.3% (declined: 49.7%), and a realised one-year return of 3.1% vs -11.9% for approving everyone, both at a hypothetical flat 30% APR.
 <!-- results:end -->
 
 Gini = 2 × AUC − 1. For Bondora's grade and interest rate the "PD" columns are blank: they rank loans but do not predict a probability.
@@ -26,7 +26,7 @@ Gini = 2 × AUC − 1. For Bondora's grade and interest rate the "PD" columns ar
 
 [Bondora](https://www.bondora.com) is an Estonian peer-to-peer consumer lender (Estonia, Finland, Spain, Slovakia). For years it published a loan-level file, `LoanData.zip`, on its public reports page, with no login, "to run your own portfolio analysis". That page has been offline since the Go & Grow rebrand, so `scripts/download_data.py` fetches Bondora's own file as captured by the Internet Archive on **2018-08-25** (63,090 loans issued 2009–2018), checks its SHA-256 and extracts it to `data/raw/` (git-ignored).
 
-- **Terms.** Bondora published the file openly but without a named licence. It is used here for non-commercial research, is not redistributed (it is downloaded at build time), and personal fields (user name, date of birth, city) are never loaded into the model tables. Only aggregates appear in this repo.
+- **Terms.** Bondora published the file openly on its public reports page, recommending that people "use the datasets to run your own portfolio analysis", but under no named licence, and its website terms reserve copyright in the site's content. So this project treats the data as Bondora's: it is used only for non-commercial research and learning, it is not redistributed (the script fetches the archived copy at build time), personal fields (user name, date of birth, city) are never loaded into the model tables, and only aggregate results appear here. Credit: loan data © Bondora AS. If Bondora asks, the download script will be removed.
 - **Why this snapshot.** Later archived copies of the file are truncated at 10 MB. This one is complete and leaves 2014–2017 vintages with a full 12-month window.
 
 ## How it works
@@ -57,7 +57,7 @@ tests/                      default definition, eligibility window, leakage list
 
 - **Default definition.** Bad = Bondora recorded a default (60+ days past due) within 12 months of issue. Only loans whose full 12-month window ends on or before the snapshot date are eligible; the rest are excluded rather than counted as good (right-censoring).
 - **Chronological split.** Train 2014-04 to 2016-03, validation 2016-04 to 2016-12, out-of-time test 2017-01 to 2017-08 (the latest eligible vintages). Loans before 2014-04 are dropped: bad rates step up in Estonia, Finland and Spain alike in Q2 2014 for reasons the data does not explain.
-- **No leakage.** Every raw column is classified (feature, benchmark, outcome, post-origination, identifier, fairness, redundant). Bondora's grade and interest rate are known at listing but are the lender's own model output, so they are benchmarks, never features.
+- **No leakage.** Every raw column is classified (feature, benchmark, outcome, post-origination, identifier, fairness, redundant). Bondora's grade and interest rate are known at listing but are the lender's own model output, so they are benchmarks, never features. The amount actually lent is fixed only after investors bid (and their bids follow Bondora's grade), so it is used as exposure but never as a feature; the amount applied for is used instead.
 - **Fairness.** Sex, marital status, application language and income components that proxy age or family status are excluded on purpose. Age was allowed (UK lenders may use it for risk assessment) but its information value was too low to enter the scorecard.
 - **Fixed choices, not searched.** Binning rules, IV and correlation thresholds and the boosting settings are set in `config.py`. Only the number of boosting rounds (100/200/400) was tuned, on validation.
 - **Calibration.** Both models' PDs are recalibrated on the validation sample (two-parameter logistic), which moves their level from 2014–15 to 2016.
@@ -72,7 +72,7 @@ tests/                      default definition, eligibility window, leakage list
 
 ## Reproduce
 
-Requires Python 3.11+.
+Requires Python 3.12 or newer (the pinned NumPy and SciPy need it). If `python3 --version` is older, install 3.12 from python.org or Homebrew (`brew install python@3.12`), or with [uv](https://docs.astral.sh/uv/) (`uv python install 3.12`), then run `make setup PYTHON=python3.12`.
 
 ```bash
 make setup      # virtualenv + pinned dependencies

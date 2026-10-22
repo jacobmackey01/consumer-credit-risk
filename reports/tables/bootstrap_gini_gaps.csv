@@ -1,4 +1,4 @@
 comparison,gap,lo,hi,share_positive,reps
-scorecard_vs_challenger,-0.0162465,-0.0275667,-0.0051687,0.004,1000
-scorecard_vs_rating,0.0102346,-0.00261413,0.0240494,0.939,1000
-challenger_vs_rating,0.0264811,0.0141258,0.0371401,1,1000
+scorecard_vs_challenger,-0.0110394,-0.0226172,0.00011178,0.027,1000
+scorecard_vs_rating,0.0109961,-0.00219194,0.0240428,0.951,1000
+challenger_vs_rating,0.0220355,0.0100611,0.0335533,0.999,1000
