@@ -1,7 +1,9 @@
 -- 02  Cleaned loans: one row per loan, typed.
 --
--- Only three kinds of column survive from raw_loans (see docs/LEAKAGE_AUDIT.md):
+-- Only four kinds of column survive from raw_loans (see docs/LEAKAGE_AUDIT.md):
 --   * application data known at origination      -> candidate model features
+--   * the amount actually lent (Amount)           -> exposure for EAD and profit only:
+--                                                     it depends on investor funding
 --   * Bondora's own grade and price at listing     -> benchmarks, never features
 --   * outcome fields                               -> used only to build the label
 --                                                     (02/03) and LGD (06)
@@ -80,6 +82,7 @@ SELECT
     CASE WHEN debt_to_income_raw = 0 AND free_cash_raw = 0 THEN NULL ELSE debt_to_income_raw END AS debt_to_income,
     CASE WHEN debt_to_income_raw = 0 AND free_cash_raw = 0 THEN NULL ELSE free_cash_raw END      AS free_cash,
     country || ':' || COALESCE(bureau_score_raw, 'none')                                         AS bureau_score,
-    amount / NULLIF(applied_amount, 0)                                                           AS funded_share,
-    amount / NULLIF(income_total, 0)                                                             AS amount_to_income
+    -- AppliedAmount, not Amount: the amount lent depends on how much investors funded,
+    -- which is only known after listing and follows Bondora's own grade.
+    applied_amount / NULLIF(income_total, 0)                                                     AS applied_to_income
 FROM typed;

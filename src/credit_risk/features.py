@@ -20,6 +20,7 @@ CATEGORIES = {
     "identifier_pii": "Identifier, free-text location or date of birth; dropped (no signal, privacy)",
     "fairness": "Protected characteristic or a close proxy; excluded on purpose",
     "redundant": "Known at application but redundant with, or derived from, a kept column; dropped",
+    "exposure": "Fixed after application by investor funding; used only as the loan's exposure (EAD, profit), never as a feature",
 }
 
 # raw column -> (category, specific note)
@@ -49,7 +50,7 @@ COLUMN_AUDIT: dict[str, tuple[str, str]] = {
     "Gender": ("fairness", "sex is a protected characteristic"),
     "Country": ("feature", "lending market (EE, FI, ES, SK); a product and jurisdiction attribute"),
     "AppliedAmount": ("feature", "amount applied for"),
-    "Amount": ("feature", "amount lent"),
+    "Amount": ("exposure", "amount actually lent, i.e. how much of the listing investors funded; funding follows Bondora's grade (Portfolio Manager bids), so it is not known at application and would leak the benchmark"),
     "Interest": ("benchmark", "price set by Bondora from its own rating; using it would piggy-back on the lender's model"),
     "LoanDuration": ("feature", "term in months"),
     "MonthlyPayment": ("redundant", "derived from Amount, LoanDuration and Interest, so it carries the lender's price"),
@@ -141,7 +142,6 @@ COLUMN_AUDIT: dict[str, tuple[str, str]] = {
 # Model features (column names in the cleaned `loans` table) and the raw
 # columns each is built from.
 NUMERIC_FEATURES: dict[str, tuple[str, ...]] = {
-    "amount": ("Amount",),
     "applied_amount": ("AppliedAmount",),
     "term_months": ("LoanDuration",),
     "age": ("Age",),
@@ -159,8 +159,7 @@ NUMERIC_FEATURES: dict[str, tuple[str, ...]] = {
     "prev_early_repayments_count": ("PreviousEarlyRepaymentsCountBeforeLoan",),
     "application_hour": ("ApplicationSignedHour",),
     "payment_day": ("MonthlyPaymentDay",),
-    "funded_share": ("Amount", "AppliedAmount"),
-    "amount_to_income": ("Amount", "IncomeTotal"),
+    "applied_to_income": ("AppliedAmount", "IncomeTotal"),
 }
 CATEGORICAL_FEATURES: dict[str, tuple[str, ...]] = {
     "new_credit_customer": ("NewCreditCustomer",),
@@ -211,7 +210,9 @@ def audit_markdown() -> str:
         "later (repayments, arrears, collection stage, current status, recoveries). "
         "Using any of those would leak the outcome into the model. Bondora's own grade "
         "and interest rate are known at listing, but they are the lender's model output, "
-        "so they are kept aside as benchmarks the scorecard has to beat.",
+        "so they are kept aside as benchmarks the scorecard has to beat. The amount actually lent "
+        "(`Amount`) is fixed only after investors have bid, and their bids follow Bondora's grade, "
+        "so it is used as the loan's exposure but never as a feature; `AppliedAmount` is used instead.",
         "",
         f"All {len(COLUMN_AUDIT)} raw columns are classified below. "
         "`tests/test_leakage.py` fails if a raw column is missing from this list or if "

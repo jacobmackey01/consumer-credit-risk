@@ -23,6 +23,8 @@ def test_known_leaky_columns_are_dropped():
         assert features.COLUMN_AUDIT[col][0] == "post_origination", col
     for col in ("Rating", "Interest"):
         assert features.COLUMN_AUDIT[col][0] == "benchmark"
+    # the amount lent is set by investor funding after listing, so it is exposure only
+    assert features.COLUMN_AUDIT["Amount"][0] == "exposure"
     assert not set(features.FEATURES) & {"bondora_rating", "interest_rate", "bad_12m", "default_date"}
 
 
