@@ -262,7 +262,7 @@ def fig_strategy(r: dict) -> str:
     a2.plot(s["approval_rate"], s["realised_profit"] / vol_all, color=SLOT[0], label="realised (observed defaults)")
     a2.axvline(cut["approval_rate"], color=INK, lw=0.8, ls=":")
     a2.axhline(0, color=AXIS, lw=0.8)
-    a2.set_title("One-year profit per EUR applied for, by approval rate")
+    a2.set_title("One-year profit per EUR of the whole OOT book, by approval rate")
     a2.set_xlabel("Approval rate (scorecard order)")
     a2.yaxis.set_major_formatter(mtick.PercentFormatter(1.0, decimals=0))
     _pct_axis(a2, "x")
@@ -336,8 +336,13 @@ def vintage_facts(r: dict) -> dict:
     }
 
 
+def sgn(x: float) -> str:
+    """Signed 3 dp, with an extra digit near zero so a CI bound never prints as -0.000."""
+    return f"{x:+.4f}" if abs(x) < 0.0005 else f"{x:+.3f}"
+
+
 def ci(g: dict) -> str:
-    return f"{g['gap']:+.3f} (95% CI {g['lo']:+.3f} to {g['hi']:+.3f})"
+    return f"{sgn(g['gap'])} (95% CI {sgn(g['lo'])} to {sgn(g['hi'])})"
 
 
 def verdict(g: dict, a: str, b: str) -> str:
@@ -357,7 +362,7 @@ def results_markdown(r: dict) -> str:
         mp = pct(m[k]["mean_pd"]) if "mean_pd" in m[k] else "–"
         br = f"{m[k]['brier']:.3f}" if "brier" in m[k] else "–"
         rows.append(f"| {NAMES[k]} | {m[k]['gini']:.3f} | {m[k]['ks']:.3f} | {mp} | {br} |")
-    rows.append(f"| *Observed bad rate / base-rate Brier* | | | *{pct(m['scorecard']['bad_rate'])}* | "
+    rows.append(f"| *Observed bad rate / Brier of the training bad rate* | | | *{pct(m['scorecard']['bad_rate'])}* | "
                 f"*{m['base_rate_brier']:.3f}* |")
     return "\n".join(rows)
 
@@ -391,8 +396,10 @@ def findings_md(r: dict) -> str:
         results_markdown(r),
         "",
         f"- Gradient boosting minus scorecard Gini: {(-b['scorecard_vs_challenger']['gap']):+.3f} "
-        f"(95% CI {-b['scorecard_vs_challenger']['hi']:+.3f} to {-b['scorecard_vs_challenger']['lo']:+.3f}, "
-        f"{b['scorecard_vs_challenger']['reps']} paired bootstrap resamples). Small but consistent.",
+        f"(95% CI {sgn(-b['scorecard_vs_challenger']['hi'])} to {sgn(-b['scorecard_vs_challenger']['lo'])}, "
+        f"{b['scorecard_vs_challenger']['reps']} paired bootstrap resamples of loans): "
+        + ("small, but the interval excludes zero." if b['scorecard_vs_challenger']['hi'] < 0
+           else "small, and the interval includes zero, so the two cannot be clearly told apart."),
         f"- Scorecard minus Bondora grade Gini: {ci(b['scorecard_vs_rating'])}: "
         f"{verdict(b['scorecard_vs_rating'], 'the scorecard', 'Bondora grade')}.",
         f"- Bondora's own grade got better over time: Gini {f['dev']['train']['bondora_rating']['gini']:.3f} on the "
@@ -404,13 +411,16 @@ def findings_md(r: dict) -> str:
         f"- Calibration: the scorecard's raw PDs, fitted on 2014–16, average {pct(m['scorecard']['mean_pd_uncalibrated'])} "
         f"against an observed {pct(m['scorecard']['bad_rate'])}. After a two-parameter recalibration on the "
         f"validation sample the mean PD is {pct(m['scorecard']['mean_pd'])} and the Brier score "
-        f"{m['scorecard']['brier']:.3f} (base rate {m['base_rate_brier']:.3f}). The challenger, recalibrated the same "
+        f"{m['scorecard']['brier']:.3f} (predicting the training bad rate for every loan: {m['base_rate_brier']:.3f}). The challenger, recalibrated the same "
         f"way, averages {pct(m['challenger']['mean_pd'])}: its level drifted more.",
         "",
         "## Stability",
         "",
         f"- Score PSI vs train: {f['st']['psi_scorecard_valid']:.3f} (validation), "
-        f"{f['st']['psi_scorecard_oot']:.3f} (OOT): stable by the usual 0.10 rule.",
+        f"{f['st']['psi_scorecard_oot']:.3f} (OOT): "
+        + ("just under the usual 0.10 threshold for \"stable\"."
+           if max(f['st']['psi_scorecard_valid'], f['st']['psi_scorecard_oot']) >= 0.09
+           else "stable by the usual 0.10 rule."),
         f"- But {len(big)} of {len(f['sc'].selected)} scorecard characteristics have OOT CSI above 0.25: "
         + ", ".join(f"`{x.feature}` {x.csi_oot:.2f}" for x in big.itertuples()) + ". "
         f"{len(f['nd']['affected_features'])} of the scorecard's fields ({', '.join('`' + x + '`' for x in f['nd']['affected_features'])}) were "
@@ -419,12 +429,14 @@ def findings_md(r: dict) -> str:
         f"({pct(f['nd']['loans'] / sp.loc['oot', 'loans'], 0)}) are affected. The other shifts are in the applicant mix: "
         f"Estonian loans rose from {pct(mix['train']['ee_share'], 0)} of the training sample to {pct(mix['oot']['ee_share'], 0)}, "
         f"and repeat customers from {pct(mix['train']['repeat_share'], 0)} to {pct(mix['oot']['repeat_share'], 0)}.",
-        f"- The score PSI stayed low because the stopped fields fall into a single bin for every affected loan, shifting "
+        f"- Post-hoc diagnostic (added after the OOT results were seen; it changes no model or cut-off choice): "
+        f"the score PSI stayed low because the stopped fields fall into a single bin for every affected loan, shifting "
         f"their scores by {f['nd']['points_shift']:+.0f} points on average rather than reshuffling them. Gini within the affected "
         f"loans was {reg.loc['fields not collected', 'gini_scorecard']:.3f} (vs {reg.loc['fields collected', 'gini_scorecard']:.3f} "
         f"on the others), so ranking held up, but for those loans the scorecard was in effect running on "
         f"{len(f['sc'].selected) - len(f['nd']['affected_features'])} characteristics, not {len(f['sc'].selected)}. "
-        "PSI on the total score alone would have missed this; CSI caught it.",
+        f"Scoring those fields at neutral points instead gives an OOT Gini of {f['nd']['gini_oot_neutralised']:.3f} "
+        f"(as scored: {f['nd']['gini_oot_as_is']:.3f}). PSI on the total score alone would have missed this; CSI caught it.",
         "",
         "## Loss and the cut-off",
         "",
@@ -440,7 +452,7 @@ def findings_md(r: dict) -> str:
         f"Realised one-year return on approved lending {pct(cut['realised_return'])}; approving every loan at the same "
         f"price would have returned {pct(cut['realised_profit_all'] / r['oot']['scores']['amount'].sum())}.",
         f"- In hindsight the most profitable OOT approval rate in scorecard order was {pct(f['hindsight']['approval_rate'], 0)} "
-        f"(profit {pct(f['hindsight']['profit_share'])} of all amounts applied for, against {pct(f['hindsight']['cut_profit_share'])} at the "
+        f"(profit {pct(f['hindsight']['profit_share'])} of the amount lent across all OOT loans, against {pct(f['hindsight']['cut_profit_share'])} at the "
         "chosen cut-off). The validation-set cut-off approved more because calibrated PDs in the middle of the "
         "range came out below the 2017 default rates (see the calibration table).",
         f"- Ranking by Bondora's grade instead, at the same approval rate, gave a bad rate of "
@@ -449,7 +461,7 @@ def findings_md(r: dict) -> str:
            if f['rating_cut']['realised_return'] >= cut['realised_return'] else "the scorecard did better at this cut-off. ")
         + f"Gradient-boosting order gave {pct(f['gb_same']['bad_rate'])} bad rate and "
         f"{pct(f['gb_same']['realised_return'])} return at the same approval rate"
-        + (": a Gini gap that looks small moves the profit of the approved book noticeably."
+        + (": on this sample, a Gini gap that looks small moved the profit of the approved book noticeably."
            if f['gb_same']['realised_return'] - cut['realised_return'] > 0.01 else "."),
         f"- Sensitivity: across APR {pct(apr['value'].min(), 0)}–{pct(apr['value'].max(), 0)} the cut-off moves from "
         f"{apr['cutoff_score'].max():.0f} to {apr['cutoff_score'].min():.0f} points and the OOT approval rate from "
@@ -466,7 +478,13 @@ def findings_md(r: dict) -> str:
         "versions, field collection, pricing), which is good for testing stability and bad for generalising.",
         "- The profit view is one year, ignores interest received before default and prepayment, and uses a flat "
         "APR rather than Bondora's prices.",
-        "- LGD is gross of collection costs, undiscounted and still rising for recent defaults.",
+        "- LGD is gross of collection costs, undiscounted and still rising for recent defaults. It uses recoveries "
+        "observed up to the 2018 snapshot, later than a lender setting the cut-off at the end of 2016 would have had.",
+        "- Two choices used knowledge of 2017: the rule that a double zero in debt-to-income and free cash means "
+        "\"not collected\" was only visible in 2017 data (it barely moves the challenger and neither field is in "
+        "the scorecard), and the post-hoc diagnostic above.",
+        "- The bootstrap resamples individual loans, so it ignores correlation between loans issued in the same "
+        "month; the true intervals are somewhat wider.",
         "",
     ]
     return "\n".join(lines)
@@ -536,10 +554,11 @@ def write_html(r: dict, figs: dict) -> None:
 <p class="lede">Can a transparent scorecard built only from application data rank Bondora's borrowers as well as
 a gradient-boosting model and as well as Bondora's own grade, and where should a lender set the approval cut-off?
 Short answer: {verdict(f['b']['scorecard_vs_rating'], 'the scorecard', "Bondora's grade")} out of time;
-{verdict(f['b']['scorecard_vs_challenger'], 'the scorecard', 'gradient boosting')}, by
-{abs(f['b']['scorecard_vs_challenger']['gap']):.3f} Gini; and a cut-off at the break-even PD would have turned a
+{verdict(f['b']['scorecard_vs_challenger'], 'the scorecard', 'gradient boosting')} (Gini gap
+{abs(f['b']['scorecard_vs_challenger']['gap']):.3f}); and a cut-off at the break-even PD would have turned a
 loss-making book ({pct(cut['realised_profit_all'] / r['oot']['scores']['amount'].sum())} one-year return) into a
-modestly profitable one ({pct(cut['realised_return'])}) while approving {pct(cut['approval_rate'], 0)} of applicants.</p>
+modestly profitable one ({pct(cut['realised_return'])}) while approving {pct(cut['approval_rate'], 0)} of the loans, both
+at a hypothetical flat {pct(econ.apr, 0)} APR rather than Bondora's own prices.</p>
 <div class="tiles">{tiles}</div>
 
 <h2>Data and the default definition</h2>
@@ -671,7 +690,8 @@ def update_readme(r: dict) -> None:
              f"out of time it approved {pct(cut['approval_rate'], 0)} of loans with a 12-month bad rate of "
              f"{pct(cut['bad_rate_approved'])} (declined: {pct(cut['bad_rate_declined'])}), and a realised one-year "
              f"return of {pct(cut['realised_return'])} vs "
-             f"{pct(cut['realised_profit_all'] / r['oot']['scores']['amount'].sum())} for approving everyone.")
+             f"{pct(cut['realised_profit_all'] / r['oot']['scores']['amount'].sum())} for approving everyone, "
+             f"both at a hypothetical flat {pct(f['econ'].apr, 0)} APR.")
     new = re.sub(r"(<!-- results:start -->\n).*?(\n<!-- results:end -->)", lambda mm: mm.group(1) + block + mm.group(2),
                  text, flags=re.S)
     path.write_text(new)
